@@ -1,0 +1,169 @@
+-- script create BY ghost
+
+--// Serviços
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+--// GUI Principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PlayerSettingsGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+--// Frame Principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 340)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -170)
+MainFrame.AnchorPoint = Vector2.new(0, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 0
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.Parent = ScreenGui
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Arredondar bordas
+local UICorner = Instance.new("UICorner", MainFrame)
+UICorner.CornerRadius = UDim.new(0, 12)
+
+-- Sombra
+local Shadow = Instance.new("ImageLabel", MainFrame)
+Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+Shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+Shadow.Size = UDim2.new(1, 60, 1, 60)
+Shadow.ZIndex = 0
+Shadow.Image = "rbxassetid://1316045217"
+Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+Shadow.ImageTransparency = 0.6
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(10, 10, 118, 118)
+Shadow.BackgroundTransparency = 1
+
+-- Título
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "Player Settings"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Title.BorderSizePixel = 0
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+local TitleCorner = Instance.new("UICorner", Title)
+TitleCorner.CornerRadius = UDim.new(0, 12)
+
+--// ScrollingFrame
+local ScrollFrame = Instance.new("ScrollingFrame", MainFrame)
+ScrollFrame.Position = UDim2.new(0, 0, 0, 45)
+ScrollFrame.Size = UDim2.new(1, 0, 1, -95)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 400)
+ScrollFrame.ScrollBarThickness = 6
+ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 255)
+
+local UIListLayout = Instance.new("UIListLayout", ScrollFrame)
+UIListLayout.Padding = UDim.new(0, 10)
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+--// Função de Entrada Bonita
+local function CreateSetting(name, default, callback)
+    local Frame = Instance.new("Frame", ScrollFrame)
+    Frame.Size = UDim2.new(0, 260, 0, 50)
+    Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Frame.BorderSizePixel = 0
+    Frame.ClipsDescendants = true
+    local corner = Instance.new("UICorner", Frame)
+    corner.CornerRadius = UDim.new(0, 8)
+
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Text = name
+    Label.Position = UDim2.new(0, 10, 0, 5)
+    Label.Size = UDim2.new(0.6, 0, 0.5, 0)
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 14
+    Label.BackgroundTransparency = 1
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+
+    local Box = Instance.new("TextBox", Frame)
+    Box.Size = UDim2.new(0, 100, 0, 25)
+    Box.Position = UDim2.new(1, -110, 0.5, -12)
+    Box.Text = tostring(default)
+    Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Box.PlaceholderText = "Valor"
+    Box.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    Box.Font = Enum.Font.GothamSemibold
+    Box.TextSize = 14
+    Box.ClearTextOnFocus = false
+    local boxCorner = Instance.new("UICorner", Box)
+    boxCorner.CornerRadius = UDim.new(0, 6)
+
+    -- Animação de clique
+    Box.Focused:Connect(function()
+        TweenService:Create(Box, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(90, 90, 90)}):Play()
+    end)
+    Box.FocusLost:Connect(function()
+        TweenService:Create(Box, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(60, 60, 60)}):Play()
+        local val = tonumber(Box.Text)
+        if val then
+            callback(val)
+        else
+            Box.Text = tostring(default)
+        end
+    end)
+end
+
+--// Funções principais
+local function SetSpeed(v)
+    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = v end
+end
+
+local function SetJump(v)
+    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then hum.JumpPower = v end
+end
+
+local function SetFov(v)
+    workspace.CurrentCamera.FieldOfView = v
+end
+
+local function SetMinCam(v)
+    LocalPlayer.CameraMinZoomDistance = v
+end
+
+local function SetMaxCam(v)
+    LocalPlayer.CameraMaxZoomDistance = v
+end
+
+--// Criar entradas
+CreateSetting("Velocidade", 16, SetSpeed)
+CreateSetting("Pulo", 50, SetJump)
+CreateSetting("FOV", 70, SetFov)
+CreateSetting("Zoom Mínimo", 0.5, SetMinCam)
+CreateSetting("Zoom Máximo", 128, SetMaxCam)
+
+--// Botão de Fechar
+local CloseButton = Instance.new("TextButton", MainFrame)
+CloseButton.Size = UDim2.new(0, 260, 0, 35)
+CloseButton.Position = UDim2.new(0.5, -130, 1, -45)
+CloseButton.Text = "Fechar"
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextSize = 16
+local closeCorner = Instance.new("UICorner", CloseButton)
+closeCorner.CornerRadius = UDim.new(0, 8)
+CloseButton.ZIndex = 2
+
+CloseButton.MouseButton1Click:Connect(function()
+    local tween = TweenService:Create(CloseButton, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(255, 80, 80)})
+    tween:Play()
+    tween.Completed:Connect(function()
+        TweenService:Create(CloseButton, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(200, 50, 50)}):Play()
+        ScreenGui:Destroy()
+    end)
+end)
